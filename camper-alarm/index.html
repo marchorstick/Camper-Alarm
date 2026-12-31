@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Camper-Alarm</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Camper-Alarm">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+@font-face{font-family:Figtree;src:url(figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{--ink:#333;--mute:#6b6b6b;--page:#f8f8f8;--back:#ebebeb;--grey:#d8d8d8;--dark:#383838;--line:#c4c4c4;--red:#d3382f;--green:#2f8f57;--r:26px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#000;-webkit-text-size-adjust:100%}
+body{margin:0;background:#000;color:var(--ink);font:400 17px/1.35 Figtree,-apple-system,Helvetica,sans-serif;-webkit-user-select:none;user-select:none}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #7a7a7a;outline-offset:2px}
+[hidden]{display:none!important}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+.page{background:var(--page);min-height:calc(100vh - env(safe-area-inset-top));margin-top:env(safe-area-inset-top);border-radius:var(--r) var(--r) 0 0;padding:18px 18px calc(130px + env(safe-area-inset-bottom))}
+.wrap{max-width:560px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center}
+.ava{width:58px;height:58px;border-radius:50%;background:var(--dark);color:#fff;display:grid;place-items:center}
+.ava svg{width:32px;height:32px}
+.duo{display:flex}
+.rnd{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;position:relative;flex:none}
+.duo .rnd:first-child{border:1.5px solid var(--line);background:var(--page);z-index:1}
+.duo .rnd:last-child{background:#dfdfdf;margin-left:-9px}
+.dot{position:absolute;top:14px;right:15px;width:10px;height:10px;border-radius:50%;background:var(--red);border:1.5px solid var(--page)}
+.dot.ok{background:var(--green)}
+h1{font-size:39px;line-height:1.1;font-weight:400;letter-spacing:-.02em;margin:20px 0 4px}
+h1 b{font-weight:700}
+.sub{margin:0;color:var(--mute)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin:20px 0 14px}
+.pill{border:1.5px solid var(--line);border-radius:99px;min-height:46px;padding:0 18px;display:inline-flex;align-items:center;gap:8px;font-size:16px;font-variant-numeric:tabular-nums}
+.pill b{font-weight:600}
+.pill.warn{border-color:var(--red);color:var(--red)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.big{border:2px solid var(--dark);border-radius:99px;height:60px;padding:0 26px 0 20px;display:flex;align-items:center;gap:12px;font-size:18px;font-weight:600}
+.row .big{position:relative;flex:1;max-width:300px;font-variant-numeric:tabular-nums}
+#armFill{position:absolute;inset:-2px;border-radius:99px;background:var(--dark);color:#fff;display:flex;align-items:center;gap:12px;padding:0 28px 0 22px;clip-path:inset(0 100% 0 0 round 99px)}
+.big.on{background:var(--dark);color:#fff}
+.rnd.f{background:#dfdfdf}.rnd.f.on{background:var(--dark);color:#fff}
+/* Ordner-Karte */
+.card{background:var(--back);border-radius:var(--r);margin-bottom:16px;--c:var(--grey);width:100%;text-align:left;display:block;position:relative}
+.card.dark{--c:var(--dark)}
+.top{display:flex;height:56px;align-items:stretch}
+.tab{background:var(--c);border-radius:var(--r) 0 0 0;display:flex;align-items:center;gap:8px;padding:6px 0 0 14px;position:relative;flex:none}
+.tab::after{content:"";position:absolute;left:calc(100% - 1px);top:0;width:52px;height:100%;background:var(--c);clip-path:path("M0 0 C18 0 22 8 28 22 C36 42 40 56 52 56 L0 56 Z")}
+.top .r{margin-left:auto;padding:0 16px 0 58px;align-self:center;color:var(--mute);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{border:1.5px solid currentColor;border-radius:99px;height:36px;padding:0 13px;display:flex;align-items:center;gap:7px;font-weight:600;font-size:16px;white-space:nowrap;position:relative;z-index:1}
+.chip svg{width:17px;height:17px}
+.card.dark .tab,.card.dark .bod{color:#fff}
+.bod{background:var(--c);margin-top:-1px;border-radius:0 var(--r) var(--r) var(--r);padding:14px}
+.cam{position:relative;border-radius:18px;overflow:hidden;background:#1c1c1c;aspect-ratio:3/4;max-height:66vh;width:100%}
+.cam video,.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam .msg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;color:#fff;padding:24px}
+.cam .msg .big{border-color:#fff}
+.cam .badge{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.66);color:#fff;border-radius:99px;padding:8px 14px;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.cam .badge.hit{background:var(--red)}
+h2{font-size:24px;font-weight:600;letter-spacing:-.01em;margin:30px 0 14px}
+.ev{display:flex;gap:16px;align-items:center}
+.ev img{width:84px;height:84px;border-radius:50%;object-fit:cover;background:#bbb;flex:none}
+.ev .t{font-size:20px;font-weight:600;line-height:1.2}
+.ev .s{font-size:15px;opacity:.82;margin-top:5px;font-variant-numeric:tabular-nums}
+.empty{border:1.5px dashed var(--line);border-radius:var(--r);padding:26px 20px;color:var(--mute);text-align:center}
+.foot{color:var(--mute);font-size:14px;text-align:center;margin:8px 0}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));background:rgba(125,125,125,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:99px;padding:5px;display:flex;gap:6px;z-index:5}
+nav button{width:68px;height:68px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);color:#fff;display:grid;place-items:center}
+nav button.on{background:#fff;color:var(--ink)}
+/* Einstellungen */
+.set{background:var(--back);border-radius:var(--r);padding:6px 18px;margin-bottom:16px}
+.set h3{font-size:19px;font-weight:600;margin:14px 0 6px}
+.f{border-top:1px solid #d6d6d6;padding:13px 0}
+.set h3+.f{border-top:0}
+.f.x{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.f label,.f .l{display:block}.f small{display:block;color:var(--mute);font-size:14px;margin-top:3px}
+input[type=text],input[type=password],select{width:100%;height:48px;border-radius:14px;border:1.5px solid var(--line);background:#fff;padding:0 14px;font-size:16px;margin-top:8px;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
+.f.x select{width:auto;min-width:112px;margin:0;flex:none;text-align:center;border-radius:99px}
+input[type=range]{width:100%;accent-color:var(--dark);height:34px;margin:6px 0 0}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:56px;height:34px;border-radius:99px;background:#bdbdbd;position:relative;margin:0;flex:none;transition:background .15s}
+input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:28px;height:28px;border-radius:50%;background:#fff;transition:transform .15s}
+input[type=checkbox]:checked{background:var(--dark)}input[type=checkbox]:checked::after{transform:translateX(22px)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 14px}
+.btns .pill{background:#fff}.btns .pill.k{background:var(--dark);color:#fff;border-color:var(--dark)}
+.set ol{margin:4px 0 14px;padding-left:22px}.set li{margin:9px 0}
+/* Ebenen */
+#black{position:fixed;inset:0;background:#000;z-index:50}
+.sheet{position:fixed;inset:0;background:#000;color:#fff;z-index:30;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+.sheet .in{max-width:560px;margin:0 auto}
+.sheet img{width:100%;border-radius:18px;display:block;margin:0 0 14px;background:#222}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:21px;font-weight:600}
+.sheet .rnd{border:1.5px solid #777}
+.sheet p{margin:0 0 8px;font-variant-numeric:tabular-nums}
+.sheet a{color:#fff}
+.sheet .btns .pill{background:none;border-color:#888;color:#fff;text-decoration:none}
+.mid{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:40;display:grid;place-items:center;padding:20px}
+.box{background:var(--page);border-radius:var(--r);padding:24px;width:100%;max-width:340px;text-align:center}
+.keys{display:grid;grid-template-columns:repeat(3,68px);gap:12px;justify-content:center;margin-top:18px}
+.keys button{height:68px;border-radius:50%;border:1.5px solid var(--line);font-size:25px;font-weight:500}
+.keys button.p{border-color:transparent;font-size:16px}
+.stars{height:30px;font-size:30px;letter-spacing:8px;margin-top:10px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(112px + env(safe-area-inset-bottom));z-index:45;display:grid;place-items:center;pointer-events:none}
+#toast div{background:#1f1f1f;color:#fff;border-radius:20px;padding:13px 20px;max-width:440px}
+/* Installation */
+.step{display:flex;gap:16px;align-items:center}
+.step .rnd{background:#fff;color:var(--ink)}
+.card.dark .step .rnd{color:var(--ink)}
+.step b{font-weight:600;font-size:19px;display:block;line-height:1.25}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="van" viewBox="0 0 24 24"><path d="M2.5 16.5V7.2A1.7 1.7 0 0 1 4.200 5.500H15l5.200 5.200 1.300 1V16.500H19M15 16.500H9M5 16.500H2.500M5.500 9h4v3h-4zM14 9v3h5"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/></symbol>
+<symbol id="snap" viewBox="0 0 24 24"><path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l7.500 2.800v5.700c0 4.500-3 7.900-7.500 9.500-4.500-1.600-7.500-5-7.500-9.500V5.800z"/></symbol>
+<symbol id="filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path fill="currentColor" d="M3 6.500h6l2 2.200h10V18.500H3z"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4.300 3.700-6 7.500-6s6.700 1.700 7.500 6"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M12 15V3.500M8 7l4-3.500L16 7M8 10.500H5.500v10h13v-10H16"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></symbol>
+<symbol id="safari" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.800 8.200l-2.300 5.300-5.300 2.300 2.300-5.300z"/></symbol>
+</defs></svg>
+
+<!-- Installationsseite (nur im Browser) -->
+<main id="install" class="page" hidden><div class="wrap">
+  <header><div class="ava"><svg class="i"><use href="#van"/></svg></div></header>
+  <h1>Camper-<b>Alarm</b></h1>
+  <p class="sub">Leg die App auf den Home-Bildschirm. Erst dort startet sie.</p>
+  <div style="height:24px"></div>
+  <button id="androidInstall" class="big" style="margin-bottom:22px" hidden><svg class="i"><use href="#plus"/></svg>App installieren</button>
+  <div class="card"><div class="top"><div class="tab"><span class="chip">Schritt 1</span></div></div><div class="bod step"><span class="rnd"><svg class="i"><use href="#safari"/></svg></span><div><b>In Safari öffnen</b>Auf dem iPhone, das in den Camper kommt.</div></div></div>
+  <div class="card dark"><div class="top"><div class="tab"><span class="chip">Schritt 2</span></div></div><div class="bod step"><span class="rnd"><svg class="i"><use href="#share"/></svg></span><div><b>«Teilen» antippen</b>Das Symbol unten. In neueren iOS-Versionen steckt es hinter den drei Punkten.</div></div></div>
+  <div class="card"><div class="top"><div class="tab"><span class="chip">Schritt 3</span></div></div><div class="bod step"><span class="rnd"><svg class="i"><use href="#plus"/></svg></span><div><b>«Zum Home-Bildschirm»</b>Etwas nach unten scrollen, dann «Hinzufügen».</div></div></div>
+  <div class="card dark"><div class="top"><div class="tab"><span class="chip">Schritt 4</span></div></div><div class="bod step"><span class="rnd"><svg class="i"><use href="#van"/></svg></span><div><b>Vom Home-Bildschirm starten</b>Dann Kamera und Standort erlauben.</div></div></div>
+</div></main>
+
+<!-- App -->
+<main id="app" class="page" hidden><div class="wrap">
+  <section id="vHome">
+    <header>
+      <div class="ava"><svg class="i"><use href="#van"/></svg></div>
+      <div class="duo">
+        <button class="rnd" id="bTele" aria-label="Telegram einrichten"><svg class="i"><use href="#bell"/></svg><span class="dot" id="teleDot"></span></button>
+        <button class="rnd" id="bSnap" aria-label="Testfoto aufnehmen"><svg class="i"><use href="#snap"/></svg></button>
+      </div>
+    </header>
+    <h1>Hallo, <b id="nm">Marc</b>!</h1>
+    <p class="sub" id="sub">Der Alarm ist aus.</p>
+    <div class="pills">
+      <span class="pill" id="pModel">Erkennung lädt …</span>
+      <span class="pill" id="pGps">GPS sucht …</span>
+      <span class="pill warn" id="pDark" hidden>Zu dunkel</span>
+    </div>
+    <div class="row">
+      <button class="big" id="bArm"><svg class="i"><use href="#shield"/></svg><span id="armTxt">Scharf stellen</span><span id="armFill" aria-hidden="true" hidden><svg class="i"><use href="#shield"/></svg><span id="armTxt2">Scharf stellen</span></span></button>
+      <button class="rnd f" id="bFilter" aria-label="Nur Alarme zeigen" aria-pressed="false"><svg class="i"><use href="#filter"/></svg></button>
+    </div>
+    <div class="card" id="camCard">
+      <div class="top"><div class="tab"><span class="chip" id="camChip">Kamera</span></div><span class="r" id="camName">Rückkamera</span></div>
+      <div class="bod"><div class="cam" id="cam">
+        <video id="vid" playsinline muted autoplay></video><canvas id="ov"></canvas>
+        <span class="badge" id="badge" hidden></span>
+        <div class="msg" id="camMsg"><span id="camMsgT">Kamera und Standort freigeben, damit die App den Camper sieht.</span><button class="big" id="bCam">Kamera starten</button></div>
+      </div></div>
+    </div>
+    <h2 id="logH">Letzte 3 Tage</h2>
+    <div id="log"></div>
+  </section>
+
+  <section id="vSet" hidden>
+    <h1 style="margin-top:4px"><b>Einstellungen</b></h1>
+    <p class="sub" style="margin-bottom:20px">Bleiben nur auf diesem iPhone.</p>
+    <div class="set" id="setTele"><h3>Telegram</h3>
+      <div class="f"><label for="sToken">Bot-Token</label><input id="sToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="123456:ABC…"><small>Nimm einen eigenen Bot, nicht den vom Babyphone. In Telegram bei @BotFather mit /newbot anlegen.</small></div>
+      <div class="f"><label for="sChat">Chat-ID</label><input id="sChat" type="text" autocomplete="off" autocapitalize="off" placeholder="wird automatisch gefunden"><small>Schreib deinem Bot «Hallo», dann «Chat-ID finden».</small></div>
+      <div class="btns"><button class="pill k" id="bFind">Chat-ID finden</button><button class="pill" id="bTest">Testnachricht</button><button class="pill" id="bShow">Token zeigen</button></div>
+      <div class="f x"><div>Befehle aus Telegram<small>/scharf, /aus, /foto, /status</small></div><input type="checkbox" id="sCmd" aria-label="Befehle aus Telegram"></div>
+      <div class="f x"><div>Tägliches Lebenszeichen<small>Um 9 Uhr, ohne Ton, solange scharf</small></div><input type="checkbox" id="sBeat" aria-label="Tägliches Lebenszeichen"></div>
+    </div>
+    <div class="set"><h3>Alarm</h3>
+      <div class="f"><label for="sMin">Alarm ab <b id="minV"></b> Sicherheit</label><input type="range" id="sMin" min="40" max="90" step="5"><small>Tiefer erkennt mehr, gibt aber mehr Fehlalarme.</small></div>
+      <div class="f x"><label for="sExit">Zeit zum Aussteigen</label><select id="sExit"><option value="10">10 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option></select></div>
+      <div class="f x"><label for="sEntry">Zeit zum Entschärfen<small>So lange wartet die Nachricht. 0 s ist am sichersten.</small></label><select id="sEntry"><option value="0">0 s</option><option value="15">15 s</option><option value="30">30 s</option><option value="60">1 min</option></select></div>
+      <div class="f x"><label for="sRep">Neues Foto, solange jemand da ist<small>Nach 10 Minuten nur noch jede Minute</small></label><select id="sRep"><option value="5">alle 5 s</option><option value="10">alle 10 s</option><option value="30">alle 30 s</option><option value="60">jede Minute</option></select></div>
+      <div class="f"><label for="sPin">Code zum Entschärfen</label><input id="sPin" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="leer = kein Code"><small>4 bis 6 Ziffern. Ohne Code kann jeder den Alarm ausschalten.</small></div>
+    </div>
+    <div class="set"><h3>Kamera und Standort</h3>
+      <div class="f"><label for="sLens">Objektiv</label><select id="sLens"><option value="">Rückkamera (Standard)</option></select><small>Ein Ultraweitwinkel zeigt mehr vom Camper, falls dein iPhone eines hat.</small></div>
+      <div class="f x"><div>Alarm, wenn der Camper wegfährt<small>Ab etwa 200 m Bewegung, solange scharf</small></div><input type="checkbox" id="sMove" aria-label="Alarm, wenn der Camper wegfährt"></div>
+    </div>
+    <div class="set"><h3>App</h3>
+      <div class="f"><label for="sName">Dein Name</label><input id="sName" type="text" maxlength="20" autocomplete="off"></div>
+    </div>
+    <div class="set"><h3>iPhone vorbereiten</h3>
+      <ol><li><b>Helligkeit:</b> Kurzbefehle → Automation → «Ladegerät» → «Ist verbunden» → «Sofort ausführen» → «Helligkeit einstellen» auf 0 %. Dazu die Auto-Helligkeit ausschalten.</li>
+      <li><b>Automatische Sperre:</b> Einstellungen → Anzeige & Helligkeit → «Nie».</li>
+      <li><b>Geführter Zugriff:</b> Einstellungen → Bedienungshilfen. Dann kann niemand die App ohne Code verlassen.</li>
+      <li><b>Strom und Wärme:</b> am Ladekabel lassen, Hülle ab, nicht in die Sonne.</li></ol>
+    </div>
+  </section>
+</div>
+<nav aria-label="Bereiche">
+  <button id="nCam" class="on" aria-label="Kamera"><svg class="i"><use href="#snap"/></svg></button>
+  <button id="nLog" aria-label="Aufnahmen"><svg class="i"><use href="#folder"/></svg></button>
+  <button id="nSet" aria-label="Einstellungen"><svg class="i"><use href="#gear"/></svg></button>
+</nav></main>
+
+<div class="sheet" id="detail" hidden><div class="in" id="detailIn"></div></div>
+<div class="mid" id="pinBox" hidden><div class="box"><div style="font-size:21px;font-weight:600">Code eingeben</div><div class="stars" id="stars" aria-live="polite"></div><div class="keys" id="keys"></div></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="black" hidden role="button" aria-label="Bildschirm wecken" tabindex="0"></div>
+<script src="app.js"></script>
+</body>
+</html>
